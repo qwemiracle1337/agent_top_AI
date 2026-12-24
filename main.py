@@ -30,7 +30,7 @@ async def run_agent_demo():
     prompt_msgs = await client.get_prompt(
         "main",
         "explain_topic",
-        arguments={"topic": "Model Context Protocol (MCP)", "style": "concise"},
+        arguments={"topic": "квантовая запутанность", "style": "concise"},
     )
     mcp_prompt_text = prompt_msgs[0].content if prompt_msgs else ""
     logger.info(f"Получен MCP prompt explain_topic: {mcp_prompt_text}")

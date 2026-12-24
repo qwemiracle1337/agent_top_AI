@@ -1,5 +1,5 @@
 from pathlib import Path
-import requests
+import httpx
 from fastmcp import FastMCP
 
 from src.utils.secrets import is_stdio
@@ -86,37 +86,36 @@ async def add(a: int, b: int) -> str:
 
 
 @server.tool()
-def get_weather(city: str) -> str:
+async def get_weather(city: str) -> str:
     """Получает текущую погоду в указанном городе через Open-Meteo API с обработкой ошибок."""
     clean_city = (city or "").strip()
     if not clean_city or len(clean_city) < 2 or clean_city.isdigit():
         return "Ошибка: укажите корректное название города (не менее 2 букв)."
 
     try:
-        geo_resp = requests.get(
-            "https://geocoding-api.open-meteo.com/v1/search",
-            params={"name": clean_city, "count": 1, "language": "ru"},
-            timeout=10,
-        )
-        geo_resp.raise_for_status()
-        geo_data = geo_resp.json()
+        async with httpx.AsyncClient(timeout=10.0) as http:
+            geo_resp = await http.get(
+                "https://geocoding-api.open-meteo.com/v1/search",
+                params={"name": clean_city, "count": 1, "language": "ru"},
+            )
+            geo_resp.raise_for_status()
+            geo_data = geo_resp.json()
 
-        results = geo_data.get("results")
-        if not results:
-            return f"Город '{clean_city}' не найден. Проверьте написание названия."
+            results = geo_data.get("results")
+            if not results:
+                return f"Город '{clean_city}' не найден. Проверьте написание названия."
 
-        loc = results[0]
-        lat = loc["latitude"]
-        lon = loc["longitude"]
-        resolved_name = loc.get("name", clean_city)
+            loc = results[0]
+            lat = loc["latitude"]
+            lon = loc["longitude"]
+            resolved_name = loc.get("name", clean_city)
 
-        weather_resp = requests.get(
-            "https://api.open-meteo.com/v1/forecast",
-            params={"latitude": lat, "longitude": lon, "current_weather": True},
-            timeout=10,
-        )
-        weather_resp.raise_for_status()
-        weather_data = weather_resp.json()
+            weather_resp = await http.get(
+                "https://api.open-meteo.com/v1/forecast",
+                params={"latitude": lat, "longitude": lon, "current_weather": True},
+            )
+            weather_resp.raise_for_status()
+            weather_data = weather_resp.json()
 
         cw = weather_data.get("current_weather")
         if not cw:
@@ -125,9 +124,9 @@ def get_weather(city: str) -> str:
         temp = cw["temperature"]
         wind = cw["windspeed"]
         return f"Погода в {resolved_name}: {temp}°C, ветер {wind} км/ч"
-    except requests.Timeout:
+    except httpx.TimeoutException:
         return f"Ошибка сети: превышено время ожидания ответа Open-Meteo для '{clean_city}'."
-    except requests.RequestException as exc:
+    except httpx.HTTPError as exc:
         return f"Ошибка HTTP при обращении к Open-Meteo: {type(exc).__name__}."
     except (KeyError, ValueError, TypeError) as exc:
         return f"Ошибка разбора ответа Open-Meteo: {type(exc).__name__}."

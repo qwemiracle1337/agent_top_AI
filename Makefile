@@ -4,7 +4,7 @@ setup:
 
 # Запуск MCP сервера STDIO с Inspector
 mcp_stdio:
-	npx @modelcontextprotocol/inspector uv run --with fastmcp mcp-server.py
+	npx @modelcontextprotocol/inspector uv run python mcp-server.py
 
 # Запуск MCP сервера Streamable HTTP (в терминале 1), затем make inspector (в терминале 2)
 mcp:

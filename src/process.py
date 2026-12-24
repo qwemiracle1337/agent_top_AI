@@ -35,15 +35,6 @@ def get_resources_map(resources) -> dict[str, str]:
     return res_map
 
 
-def get_resource_content(resources, uri_filter: str = "entry-weather-example://weather-letter") -> str:
-    """Извлекает содержимое ресурса по полному URI или его подстроке."""
-    res_map = get_resources_map(resources)
-    for uri, content in res_map.items():
-        if uri_filter in uri:
-            return content
-    return ""
-
-
 def client_setup(transport: str = "stdio", http_url: str = "http://127.0.0.1:8000/mcp", include_web_search: bool = False):
     """Создает MultiServerMCPClient для локального MCP-сервера (stdio или streamable-http)."""
     if transport == "streamable-http":
