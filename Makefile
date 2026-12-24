@@ -1,20 +1,19 @@
-# Установка зависимостей 
+# Установка зависимостей
 setup:
 	uv sync
 
-# Запуск MCP сервера STDIO
+# Запуск MCP сервера STDIO с Inspector
 mcp_stdio:
 	npx @modelcontextprotocol/inspector uv run --with fastmcp mcp-server.py
 
-# Запуск MCP сервера Streamable HTTP, необходимо выполнить две команды: mcp, inspector
+# Запуск MCP сервера Streamable HTTP (в терминале 1), затем make inspector (в терминале 2)
 mcp:
-	uv run --with fastmcp --with requests --with starlette --with uvicorn mcp-server.py
+	uv run python mcp-server.py
 
 # Запуск MCP Inspector
 inspector:
 	npx @modelcontextprotocol/inspector
 
-# Запуск агента, который будет взаимодействовать с MCP сервером
+# Запуск агента, который взаимодействует с MCP сервером
 agent:
-	python main.py
-	
+	uv run python main.py
